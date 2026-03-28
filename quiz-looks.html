@@ -1,0 +1,833 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>S7VEN — Quiz de Estilo</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --black: #0a0a0a;
+    --white: #f0f0f0;
+    --accent: #ffffff;
+    --gray: #1e1e1e;
+    --mid: #2e2e2e;
+    --text-muted: #888;
+  }
+
+  body {
+    background: var(--black);
+    color: var(--white);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* GRAIN OVERLAY */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 999;
+    opacity: 0.4;
+  }
+
+  .app {
+    max-width: 480px;
+    margin: 0 auto;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* HEADER */
+  .header {
+    padding: 32px 24px 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .logo {
+    display: flex;
+    align-items: center;
+  }
+
+  .logo img {
+    height: 40px;
+    width: auto;
+  }
+
+  .step-indicator {
+    font-size: 12px;
+    color: var(--text-muted);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+
+  /* PROGRESS */
+  .progress-bar {
+    height: 2px;
+    background: var(--mid);
+    margin: 0 24px;
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 2px;
+    transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  /* SCREENS */
+  .screen {
+    display: none;
+    flex: 1;
+    padding: 40px 24px 32px;
+    flex-direction: column;
+    animation: slideIn 0.4s ease;
+  }
+
+  .screen.active { display: flex; }
+
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateX(30px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+
+  /* INTRO */
+  .intro-tag {
+    display: inline-block;
+    background: var(--white);
+    color: var(--black);
+    font-size: 10px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    padding: 5px 12px;
+    margin-bottom: 24px;
+    font-weight: 600;
+  }
+
+  .intro-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(52px, 14vw, 72px);
+    line-height: 0.92;
+    margin-bottom: 24px;
+    letter-spacing: 1px;
+  }
+
+  .intro-title .accent { color: var(--accent); }
+
+  .intro-desc {
+    font-size: 15px;
+    color: var(--text-muted);
+    line-height: 1.6;
+    margin-bottom: 48px;
+    max-width: 320px;
+  }
+
+  .btn-primary {
+    background: var(--white);
+    color: var(--black);
+    border: none;
+    padding: 18px 36px;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 20px;
+    letter-spacing: 3px;
+    cursor: pointer;
+    transition: all 0.2s;
+    align-self: flex-start;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .btn-primary::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: white;
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+
+  .btn-primary:hover::after { opacity: 0.1; }
+  .btn-primary:active { transform: scale(0.97); }
+
+  /* QUESTION */
+  .q-number {
+    font-size: 11px;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 12px;
+    font-weight: 600;
+  }
+
+  .q-text {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(32px, 9vw, 44px);
+    line-height: 1.0;
+    margin-bottom: 36px;
+    letter-spacing: 0.5px;
+  }
+
+  /* OPTIONS */
+  .options { display: flex; flex-direction: column; gap: 12px; flex: 1; }
+
+  .option {
+    background: var(--gray);
+    border: 1.5px solid var(--mid);
+    padding: 18px 20px;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .option::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 0;
+    background: var(--accent);
+    opacity: 0.08;
+    transition: width 0.3s ease;
+  }
+
+  .option:hover { border-color: #444; }
+  .option:hover::before { width: 100%; }
+
+  .option.selected {
+    border-color: var(--accent);
+    background: #1a0a08;
+  }
+
+  .option.selected::before { width: 100%; opacity: 0.12; }
+
+  .option-emoji {
+    font-size: 24px;
+    width: 40px;
+    text-align: center;
+    flex-shrink: 0;
+  }
+
+  .option-content { flex: 1; }
+
+  .option-label {
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--white);
+    display: block;
+    margin-bottom: 2px;
+  }
+
+  .option-sub {
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  .option-check {
+    width: 20px;
+    height: 20px;
+    border: 1.5px solid var(--mid);
+    border-radius: 50%;
+    flex-shrink: 0;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .option.selected .option-check {
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+
+  .option.selected .option-check::after {
+    content: '';
+    width: 6px;
+    height: 6px;
+    background: white;
+    border-radius: 50%;
+  }
+
+  /* NAV */
+  .nav {
+    display: flex;
+    gap: 12px;
+    padding-top: 32px;
+    align-items: center;
+  }
+
+  .btn-back {
+    background: transparent;
+    border: 1.5px solid var(--mid);
+    color: var(--text-muted);
+    padding: 14px 20px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.2s;
+    letter-spacing: 1px;
+  }
+
+  .btn-back:hover { border-color: #555; color: var(--white); }
+
+  .btn-next {
+    flex: 1;
+    background: var(--white);
+    color: var(--black);
+    border: none;
+    padding: 16px;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 18px;
+    letter-spacing: 3px;
+    cursor: pointer;
+    transition: all 0.2s;
+    opacity: 0.3;
+    pointer-events: none;
+  }
+
+  .btn-next.enabled {
+    opacity: 1;
+    pointer-events: all;
+  }
+
+  .btn-next.enabled:hover { background: var(--accent); color: var(--white); }
+  .btn-next:active { transform: scale(0.98); }
+
+  /* RESULT */
+  .result-badge {
+    background: var(--accent);
+    display: inline-block;
+    padding: 6px 14px;
+    font-size: 10px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    font-weight: 600;
+    margin-bottom: 20px;
+  }
+
+  .result-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(44px, 12vw, 62px);
+    line-height: 0.95;
+    margin-bottom: 8px;
+    letter-spacing: 1px;
+  }
+
+  .result-subtitle {
+    font-size: 14px;
+    color: var(--text-muted);
+    margin-bottom: 32px;
+    line-height: 1.5;
+  }
+
+  .looks-section {
+    margin-bottom: 32px;
+  }
+
+  .looks-label {
+    font-size: 10px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 16px;
+    font-weight: 600;
+  }
+
+  .looks-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .look-item {
+    background: var(--gray);
+    border-left: 3px solid var(--white);
+    padding: 14px 18px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .look-icon { font-size: 22px; }
+
+  .look-name {
+    font-size: 14px;
+    font-weight: 500;
+    display: block;
+    margin-bottom: 2px;
+  }
+
+  .look-desc {
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  .divider {
+    height: 1px;
+    background: var(--mid);
+    margin: 28px 0;
+  }
+
+  .cta-section { text-align: center; }
+
+  .cta-text {
+    font-size: 13px;
+    color: var(--text-muted);
+    margin-bottom: 20px;
+    line-height: 1.5;
+  }
+
+  .btn-cta {
+    display: block;
+    width: 100%;
+    background: var(--white);
+    color: var(--black);
+    border: none;
+    padding: 18px;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 20px;
+    letter-spacing: 3px;
+    cursor: pointer;
+    margin-bottom: 12px;
+    transition: all 0.2s;
+  }
+
+  .btn-cta:hover { opacity: 0.9; }
+
+  .btn-restart {
+    background: transparent;
+    border: 1.5px solid var(--mid);
+    color: var(--text-muted);
+    padding: 14px;
+    width: 100%;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.2s;
+    letter-spacing: 1px;
+  }
+
+  .btn-restart:hover { border-color: #555; color: var(--white); }
+
+  /* DECORATIVE LINE */
+  .deco-line {
+    width: 40px;
+    height: 3px;
+    background: var(--accent);
+    margin-bottom: 32px;
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="header">
+    <div class="logo"><img src="data:image/jpeg;base64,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" alt="S7VEN"></div>
+    <div class="step-indicator" id="stepText">QUIZ</div>
+  </div>
+  <div class="progress-bar">
+    <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+  </div>
+
+  <!-- INTRO -->
+  <div class="screen active" id="screen-intro">
+    <div style="padding-top: 20px;">
+      <div class="intro-tag">✦ S7VEN — Personalização de Look</div>
+      <h1 class="intro-title">SEU<br>ESTILO<br><span class="accent">S7VEN</span></h1>
+      <p class="intro-desc">Responda 5 perguntas rápidas e descubra os looks feitos pra você na S7VEN.</p>
+      <button class="btn-primary" onclick="startQuiz()">COMEÇAR →</button>
+    </div>
+  </div>
+
+  <!-- PERGUNTA 1 -->
+  <div class="screen" id="screen-1">
+    <div class="q-number">01 / 05</div>
+    <h2 class="q-text">COMO VOCÊ SE DESCREVE?</h2>
+    <div class="options">
+      <div class="option" onclick="selectOption(this, 1, 'street')">
+        <div class="option-emoji">🔥</div>
+        <div class="option-content">
+          <span class="option-label">Na vibe do street</span>
+          <span class="option-sub">Sneakers, oversized, atitude</span>
+        </div>
+        <div class="option-check"></div>
+      </div>
+      <div class="option" onclick="selectOption(this, 1, 'clean')">
+        <div class="option-emoji">⚡</div>
+        <div class="option-content">
+          <span class="option-label">Clean e minimalista</span>
+          <span class="option-sub">Simples, sem exagero, mas elegante</span>
+        </div>
+        <div class="option-check"></div>
+      </div>
+      <div class="option" onclick="selectOption(this, 1, 'bold')">
+        <div class="option-emoji">💥</div>
+        <div class="option-content">
+          <span class="option-label">Bold e chamativo</span>
+          <span class="option-sub">Cores, estampas, presença</span>
+        </div>
+        <div class="option-check"></div>
+      </div>
+      <div class="option" onclick="selectOption(this, 1, 'mix')">
+        <div class="option-emoji">🎯</div>
+        <div class="option-content">
+          <span class="option-label">Mistura tudo</span>
+          <span class="option-sub">Depende do dia e do humor</span>
+        </div>
+        <div class="option-check"></div>
+      </div>
+    </div>
+    <div class="nav">
+      <button class="btn-back" onclick="goBack(1)">← VOLTAR</button>
+      <button class="btn-next" id="next-1" onclick="nextQuestion(2)">PRÓXIMO →</button>
+    </div>
+  </div>
+
+  <!-- PERGUNTA 2 -->
+  <div class="screen" id="screen-2">
+    <div class="q-number">02 / 05</div>
+    <h2 class="q-text">QUAL A OCASIÃO?</h2>
+    <div class="options">
+      <div class="option" onclick="selectOption(this, 2, 'diario')">
+        <div class="option-emoji">☀️</div>
+        <div class="option-content">
+          <span class="option-label">Dia a dia</span>
+          <span class="option-sub">Rolê, amigos, trampo casual</span>
+        </div>
+        <div class="option-check"></div>
+      </div>
+      <div class="option" onclick="selectOption(this, 2, 'balada')">
+        <div class="option-emoji">🌙</div>
+        <div class="option-content">
+          <span class="option-label">Balada / festa</span>
+          <span class="option-sub">Noite, club, aniversário</span>
+        </div>
+        <div class="option-check"></div>
+      </div>
+      <div class="option" onclick="selectOption(this, 2, 'ambos')">
+        <div class="option-emoji">⚡</div>
+        <div class="option-content">
+          <span class="option-label">Versátil — os dois</span>
+          <span class="option-sub">Do dia pra noite sem trocar</span>
+        </div>
+        <div class="option-check"></div>
+      </div>
+    </div>
+    <div class="nav">
+      <button class="btn-back" onclick="goBack(2)">← VOLTAR</button>
+      <button class="btn-next" id="next-2" onclick="nextQuestion(3)">PRÓXIMO →</button>
+    </div>
+  </div>
+
+  <!-- PERGUNTA 3 -->
+  <div class="screen" id="screen-3">
+    <div class="q-number">03 / 05</div>
+    <h2 class="q-text">SUA PALETA DE CORES?</h2>
+    <div class="options">
+      <div class="option" onclick="selectOption(this, 3, 'neutros')">
+        <div class="option-emoji">🖤</div>
+        <div class="option-content">
+          <span class="option-label">Neutros</span>
+          <span class="option-sub">Preto, branco, cinza, bege</span>
+        </div>
+        <div class="option-check"></div>
+      </div>
+      <div class="option" onclick="selectOption(this, 3, 'earth')">
+        <div class="option-emoji">🌿</div>
+        <div class="option-content">
+          <span class="option-label">Earth tones</span>
+          <span class="option-sub">Marrom, cáqui, verde musgo, terracota</span>
+        </div>
+        <div class="option-check"></div>
+      </div>
+      <div class="option" onclick="selectOption(this, 3, 'vivos')">
+        <div class="option-emoji">🎨</div>
+        <div class="option-content">
+          <span class="option-label">Cores vivas</span>
+          <span class="option-sub">Vermelho, azul royal, laranja, amarelo</span>
+        </div>
+        <div class="option-check"></div>
+      </div>
+      <div class="option" onclick="selectOption(this, 3, 'variado')">
+        <div class="option-emoji">🔀</div>
+        <div class="option-content">
+          <span class="option-label">Varia sempre</span>
+          <span class="option-sub">Sem cor favorita fixa</span>
+        </div>
+        <div class="option-check"></div>
+      </div>
+    </div>
+    <div class="nav">
+      <button class="btn-back" onclick="goBack(3)">← VOLTAR</button>
+      <button class="btn-next" id="next-3" onclick="nextQuestion(4)">PRÓXIMO →</button>
+    </div>
+  </div>
+
+  <!-- PERGUNTA 4 -->
+  <div class="screen" id="screen-4">
+    <div class="q-number">04 / 05</div>
+    <h2 class="q-text">QUAL O SEU CALÇADO IDEAL?</h2>
+    <div class="options">
+      <div class="option" onclick="selectOption(this, 4, 'sneaker')">
+        <div class="option-emoji">👟</div>
+        <div class="option-content">
+          <span class="option-label">Sneaker</span>
+          <span class="option-sub">Air Force, Jordan, NB — sempre</span>
+        </div>
+        <div class="option-check"></div>
+      </div>
+      <div class="option" onclick="selectOption(this, 4, 'bota')">
+        <div class="option-emoji">🥾</div>
+        <div class="option-content">
+          <span class="option-label">Bota / coturno</span>
+          <span class="option-sub">Estilo, atitude, dureza</span>
+        </div>
+        <div class="option-check"></div>
+      </div>
+      <div class="option" onclick="selectOption(this, 4, 'slide')">
+        <div class="option-emoji">🩴</div>
+        <div class="option-content">
+          <span class="option-label">Slide / chinelo</span>
+          <span class="option-sub">Conforto acima de tudo</span>
+        </div>
+        <div class="option-check"></div>
+      </div>
+      <div class="option" onclick="selectOption(this, 4, 'depende')">
+        <div class="option-emoji">🎲</div>
+        <div class="option-content">
+          <span class="option-label">Depende do look</span>
+          <span class="option-sub">Combina com o que veste</span>
+        </div>
+        <div class="option-check"></div>
+      </div>
+    </div>
+    <div class="nav">
+      <button class="btn-back" onclick="goBack(4)">← VOLTAR</button>
+      <button class="btn-next" id="next-4" onclick="nextQuestion(5)">PRÓXIMO →</button>
+    </div>
+  </div>
+
+  <!-- PERGUNTA 5 -->
+  <div class="screen" id="screen-5">
+    <div class="q-number">05 / 05</div>
+    <h2 class="q-text">O QUE NÃO PODE FALTAR?</h2>
+    <div class="options">
+      <div class="option" onclick="selectOption(this, 5, 'bone')">
+        <div class="option-emoji">🧢</div>
+        <div class="option-content">
+          <span class="option-label">Boné / cap</span>
+          <span class="option-sub">Não sai de casa sem</span>
+        </div>
+        <div class="option-check"></div>
+      </div>
+      <div class="option" onclick="selectOption(this, 5, 'corrente')">
+        <div class="option-emoji">⛓️</div>
+        <div class="option-content">
+          <span class="option-label">Corrente / acessório</span>
+          <span class="option-sub">Detalhe que muda tudo</span>
+        </div>
+        <div class="option-check"></div>
+      </div>
+      <div class="option" onclick="selectOption(this, 5, 'jaqueta')">
+        <div class="option-emoji">🧥</div>
+        <div class="option-content">
+          <span class="option-label">Jaqueta / sobretudo</span>
+          <span class="option-sub">A peça que finaliza o look</span>
+        </div>
+        <div class="option-check"></div>
+      </div>
+      <div class="option" onclick="selectOption(this, 5, 'nada')">
+        <div class="option-emoji">✊</div>
+        <div class="option-content">
+          <span class="option-label">O look fala por si</span>
+          <span class="option-sub">Sem acessórios, confiança é o extra</span>
+        </div>
+        <div class="option-check"></div>
+      </div>
+    </div>
+    <div class="nav">
+      <button class="btn-back" onclick="goBack(5)">← VOLTAR</button>
+      <button class="btn-next" id="next-5" onclick="showResult()">VER MEU LOOK →</button>
+    </div>
+  </div>
+
+  <!-- RESULTADO -->
+  <div class="screen" id="screen-result">
+    <div class="result-badge">✦ Seu perfil de estilo</div>
+    <h2 class="result-title" id="resultTitle">STREET<br>KING</h2>
+    <p class="result-subtitle" id="resultSubtitle">Você vive o streetwear. Atitude, presença e autenticidade no DNA.</p>
+    <div class="deco-line"></div>
+
+    <div class="looks-section">
+      <div class="looks-label">Looks recomendados pra você</div>
+      <div class="looks-grid" id="looksGrid"></div>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="cta-section">
+      <p class="cta-text">Mostre esse resultado para o consultor da S7VEN e ganhe uma consultoria de look personalizada 🖤</p>
+      <button class="btn-cta" onclick="window.open('https://wa.me/5522996025289?text=Quero%20saber%20mais%20sobre%20a%20S7VEN!','_blank')">FALAR COM A S7VEN NO WPP →</button>
+      <button class="btn-restart" onclick="restartQuiz()">↩ REFAZER O QUIZ</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  const answers = {};
+
+  function startQuiz() {
+    showScreen('screen-1');
+    updateProgress(1);
+  }
+
+  function showScreen(id) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    window.scrollTo(0, 0);
+  }
+
+  function updateProgress(step) {
+    const total = 5;
+    const pct = step === 0 ? 0 : (step / total) * 100;
+    document.getElementById('progressFill').style.width = pct + '%';
+    document.getElementById('stepText').textContent = step === 0 ? 'QUIZ' : `${step} / ${total}`;
+  }
+
+  function selectOption(el, q, value) {
+    document.querySelectorAll(`#screen-${q} .option`).forEach(o => o.classList.remove('selected'));
+    el.classList.add('selected');
+    answers[q] = value;
+    const btn = document.getElementById(`next-${q}`);
+    btn.classList.add('enabled');
+  }
+
+  function nextQuestion(q) {
+    showScreen(`screen-${q}`);
+    updateProgress(q);
+  }
+
+  function goBack(current) {
+    if (current === 1) {
+      showScreen('screen-intro');
+      updateProgress(0);
+    } else {
+      showScreen(`screen-${current - 1}`);
+      updateProgress(current - 1);
+    }
+  }
+
+  function showResult() {
+    const profile = calcProfile();
+    document.getElementById('resultTitle').innerHTML = profile.title;
+    document.getElementById('resultSubtitle').textContent = profile.subtitle;
+    const grid = document.getElementById('looksGrid');
+    grid.innerHTML = '';
+    profile.looks.forEach(look => {
+      grid.innerHTML += `
+        <div class="look-item">
+          <div class="look-icon">${look.icon}</div>
+          <div>
+            <span class="look-name">${look.name}</span>
+            <span class="look-desc">${look.desc}</span>
+          </div>
+        </div>
+      `;
+    });
+    showScreen('screen-result');
+    document.getElementById('progressFill').style.width = '100%';
+    document.getElementById('stepText').textContent = 'RESULTADO';
+  }
+
+  function calcProfile() {
+    const a = answers;
+
+    // NOTURNO / BALADA
+    if (a[2] === 'balada') {
+      if (a[1] === 'bold' || a[3] === 'vivos') return {
+        title: 'NIGHT<br>PLAYER',
+        subtitle: 'Você domina a noite. Look que chama atenção sem precisar falar nada.',
+        looks: [
+          { icon: '🖤', name: 'All Black com twist', desc: 'Calça cargo preta + camiseta oversized + coturno' },
+          { icon: '💥', name: 'Color block noturno', desc: 'Peça de cor vibrante + calça escura + sneaker chunky' },
+          { icon: '⛓️', name: 'Layering com correntes', desc: 'Camiseta + camisa aberta + acessórios em destaque' },
+        ]
+      };
+      return {
+        title: 'DARK<br>STREET',
+        subtitle: 'Presença na noite. Streetwear que funciona da balada ao after.',
+        looks: [
+          { icon: '🌙', name: 'Street noturno', desc: 'Moletom oversized escuro + calça wide + sneaker branco' },
+          { icon: '🧥', name: 'Jaqueta statement', desc: 'Jaqueta de couro + básico embaixo + bota grossa' },
+          { icon: '🔥', name: 'Minimal bold', desc: 'Camiseta gráfica + calça baggy + corrente + bone' },
+        ]
+      };
+    }
+
+    // CLEAN / MINIMALISTA
+    if (a[1] === 'clean') return {
+      title: 'CLEAN<br>MOVE',
+      subtitle: 'Menos é mais — seu estilo fala por si mesmo. Simplicidade com atitude.',
+      looks: [
+        { icon: '⚡', name: 'Tonal look', desc: 'Peças da mesma família de cor do pescoço aos pés' },
+        { icon: '🤍', name: 'White essentials', desc: 'Camiseta branca + calça cáqui + Air Force 1' },
+        { icon: '🖤', name: 'Black basics', desc: 'Preto do início ao fim — sóbrio e poderoso' },
+      ]
+    };
+
+    // EARTH TONES
+    if (a[3] === 'earth') return {
+      title: 'EARTH<br>DRIP',
+      subtitle: 'Natural, autêntico e com personalidade. O look que nunca erra.',
+      looks: [
+        { icon: '🌿', name: 'Terracota vibes', desc: 'Camisa oversized terracota + calça marrom + bota' },
+        { icon: '🟤', name: 'Cargo earth', desc: 'Calça cargo cáqui + camiseta bege + sneaker neutro' },
+        { icon: '🍂', name: 'Layered naturals', desc: 'Verde musgo + marrom + texturas diferentes' },
+      ]
+    };
+
+    // BOLD / CHAMATIVO
+    if (a[1] === 'bold') return {
+      title: 'BOLD<br>DRIP',
+      subtitle: 'Você não passa despercebido. Cores, estampas e atitude máxima.',
+      looks: [
+        { icon: '💥', name: 'Statement piece', desc: 'Uma peça de cor forte + o resto neutro' },
+        { icon: '🎨', name: 'Estampado com propósito', desc: 'Camiseta gráfica + calça simples + sneaker colorido' },
+        { icon: '🔥', name: 'Color block', desc: 'Duas ou três cores fortes combinadas no mesmo look' },
+      ]
+    };
+
+    // DEFAULT — STREET KING
+    return {
+      title: 'STREET<br>KING',
+      subtitle: 'Você vive o streetwear. Atitude, presença e autenticidade no DNA.',
+      looks: [
+        { icon: '👟', name: 'Classic street', desc: 'Camiseta oversized + calça wide leg + sneaker icônico' },
+        { icon: '🧢', name: 'Cap game forte', desc: 'Moletom + cargo + bone + sneaker chunky' },
+        { icon: '🔥', name: 'Layered street', desc: 'Camiseta + camisa aberta + calça baggy + slide' },
+      ]
+    };
+  }
+
+  function restartQuiz() {
+    Object.keys(answers).forEach(k => delete answers[k]);
+    document.querySelectorAll('.option').forEach(o => o.classList.remove('selected'));
+    document.querySelectorAll('.btn-next').forEach(b => b.classList.remove('enabled'));
+    showScreen('screen-intro');
+    updateProgress(0);
+  }
+</script>
+</body>
+</html>
